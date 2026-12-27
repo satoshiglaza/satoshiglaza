@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TGT ownership map · SGLAZ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f5f0;background:radial-gradient(ellipse at 75% 0%,#152326,transparent 58%),#090a0d;min-height:100vh;font:15px/1.5 system-ui,sans-serif}
+main{width:min(94%,1060px);margin:auto;padding:6vh 0}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,b{color:#ebc987}small{font-weight:700;letter-spacing:2px}h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.055em;margin:28px 0 16px}
+section,dialog{background:linear-gradient(120deg,#212124,#101013);border:1px solid #ffffff21;border-radius:22px;padding:clamp(14px,3vw,30px);box-shadow:0 20px 70px #0004;color:inherit}
+button,select{cursor:pointer;background:#17171b;border:1px solid #ffffff29;color:inherit;font:inherit;border-radius:12px;padding:10px 16px}
+button:hover,select:hover{border-color:#e7c686}button[aria-pressed=true],.gold{background:linear-gradient(105deg,#ffedc5,#deb476);color:#201910;font-weight:650}
+p,footer{color:#bebdc5}footer{margin-top:22px;font-size:13px}strong{font-size:clamp(26px,4vw,40px);font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;height:clamp(260px,48vh,480px);margin-top:20px;cursor:crosshair}
+#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(18px,1fr));gap:4px;margin:18px 0}
+#tiles i{aspect-ratio:1;border-radius:4px}dialog::backdrop{background:#000a}dialog{width:min(92%,400px)}
+</style>
+<main><header><small>SGLAZ &nbsp; / &nbsp; LABS</small><span>Local demo · synthetic data</span></header>
+<h1>TGT ownership map</h1><section>
+<nav><b>1,000 TGT · 4 accounts</b><label>Group by <select id="group"><option>Holder</option><option>Clan</option></select></label></nav>
+<p>Choose a group to highlight its share.</p><nav id="legend"></nav>
+<div id="tiles" aria-hidden="true"></div>
+<nav><output id="share"></output><label>TGT per cell <select id="unit"><option>1</option><option>10</option><option>100</option><option>1000</option></select></label></nav></section><footer><span>TG TRADERS &nbsp; / &nbsp; OBSIDIAN</span><span>Offline · no account required</span></footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+
+const rows=[['A','North',432],['B','South',281],['C','North',164],['D','West',123]];
+const colors=['#f1cb85','#52cfbe','#9c91ed','#e77990'];
+let selected='';
+function draw(){
+ const groups=new Map(),unit=Number($('unit').value);
+ for(const row of rows){
+  const key=row[$('group').selectedIndex];
+  groups.set(key,(groups.get(key)||0)+row[2]);
+ }
+ $('tiles').replaceChildren();$('legend').replaceChildren();
+ const cells=[];
+ for(const [key,n] of groups){
+  const button=document.createElement('button'),color=colors[$('legend').childElementCount];
+  button.textContent=key+' · '+(n/10)+'%';
+  button.style.borderColor=color;
+  button.setAttribute('aria-pressed',key===selected);
+  button.onclick=()=>{selected=selected===key?'':key;draw()};
+  $('legend').append(button);
+  for(let i=0;i<n;i++)cells.push(selected&&selected!==key?'#39393d':color);
+ }
+ for(let i=0;i<cells.length;i+=unit){
+  const el=document.createElement('i'),stops=[];
+  for(let j=0;j<unit;){
+   let end=j+1;
+   while(end<unit&&cells[i+end]===cells[i+j])end++;
+   stops.push(cells[i+j]+' '+(j*100/unit)+'% '+(end*100/unit)+'%');j=end;
+  }
+  el.style.background=stops.length===1?cells[i]:'linear-gradient(90deg,'+stops.join(',')+')';
+  el.style.maxWidth='180px';$('tiles').append(el);
+ }
+ $('share').textContent=selected?selected+' · '+groups.get(selected)+' TGT':'All holders · 1,000 TGT';
+}
+$('group').onchange=()=>{selected='';draw()};$('unit').onchange=draw;draw();
+
+</script></html>

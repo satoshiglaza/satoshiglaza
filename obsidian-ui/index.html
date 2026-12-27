@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account overview · SGLAZ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f5f0;background:radial-gradient(ellipse at 75% 0%,#152326,transparent 58%),#090a0d;min-height:100vh;font:15px/1.5 system-ui,sans-serif}
+main{width:min(94%,1060px);margin:auto;padding:6vh 0}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,b{color:#ebc987}small{font-weight:700;letter-spacing:2px}h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.055em;margin:28px 0 16px}
+section,dialog{background:linear-gradient(120deg,#212124,#101013);border:1px solid #ffffff21;border-radius:22px;padding:clamp(14px,3vw,30px);box-shadow:0 20px 70px #0004;color:inherit}
+button,select{cursor:pointer;background:#17171b;border:1px solid #ffffff29;color:inherit;font:inherit;border-radius:12px;padding:10px 16px}
+button:hover,select:hover{border-color:#e7c686}button[aria-pressed=true],.gold{background:linear-gradient(105deg,#ffedc5,#deb476);color:#201910;font-weight:650}
+p,footer{color:#bebdc5}footer{margin-top:22px;font-size:13px}strong{font-size:clamp(26px,4vw,40px);font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;height:clamp(260px,48vh,480px);margin-top:20px;cursor:crosshair}
+#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(18px,1fr));gap:4px;margin:18px 0}
+#tiles i{aspect-ratio:1;border-radius:4px}dialog::backdrop{background:#000a}dialog{width:min(92%,400px)}
+</style>
+<main><header><small>SGLAZ &nbsp; / &nbsp; LABS</small><span>Local demo · synthetic data</span></header>
+<h1>Account overview</h1><section>
+<nav><b>Available balance</b><button id="hide" aria-pressed="false">Hide amounts</button></nav>
+<strong id="total"></strong><p>Switch accounts to inspect a balance.</p>
+<nav><div id="tabs"></div><button class="gold" id="detail">Account details</button></nav>
+<dialog id="modal"><h2 id="label"></h2><p id="amount"></p><form method="dialog"><button>Close</button></form></dialog></section><footer><span>TG TRADERS &nbsp; / &nbsp; OBSIDIAN</span><span>Offline · no account required</span></footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+
+const accounts={Wallet:12640,Trade:2450,Game:870};
+let selected='Wallet', hidden=false;
+for(const name of Object.keys(accounts)){
+ const tab=document.createElement('button');
+ tab.textContent=name;
+ tab.onclick=()=>{selected=name;render()};
+ $('tabs').append(tab);
+}
+function render(){
+ for(const button of $('tabs').children)button.setAttribute('aria-pressed',button.textContent===selected);
+ $('total').textContent=hidden?'••••••':accounts[selected].toLocaleString('en-US')+' TGT';
+ $('hide').textContent=hidden?'Show amounts':'Hide amounts';
+ $('hide').setAttribute('aria-pressed',hidden);
+ $('label').textContent=selected;
+ $('amount').textContent=$('total').textContent;
+}
+$('hide').onclick=()=>{hidden=!hidden;render()};
+$('detail').onclick=()=>$('modal').showModal();
+render();
+
+</script></html>

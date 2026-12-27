@@ -1,0 +1,14 @@
+{
+  "synthetic_test_only": true,
+  "chain_id": "tgt-local-synthetic-1",
+  "base_denom": "utgt",
+  "display_denom": "TGT",
+  "decimals": 6,
+  "total_supply": "1000000000",
+  "allocations": {"validator": "500000000", "alice": "300000000", "bob": "200000000"},
+  "stake": "10000000",
+  "minimum_gas_price": "0.001",
+  "transfer_amount": "12345",
+  "transfer_fee": "1000",
+  "gas": "200000"
+}

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.db
+*.sqlite*
+*.log
+.env*
+clicks.csv
+tgt-chain/build/
+tgt-chain/reports/
+.DS_Store
